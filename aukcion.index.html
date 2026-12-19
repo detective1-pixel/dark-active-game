@@ -1,1 +1,160 @@
-
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Тёмный Архив — Операция «Тихий Аукцион»</title>
+  <script src="https://max.ru"></script>
+  <style>
+    :root { --bg: #0b0d12; --card: #141821; --border: #252b3b; --accent: #ff5500; --green: #00c853; --red: #ff1744; --text: #eef1f6; --muted: #8b94a8; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; padding-bottom: 40px; }
+    .header { text-align: center; background: #141821; border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .badges { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; text-transform: uppercase; }
+    .badge-red { background: rgba(255,23,68,0.15); color: #ff5252; border: 1px solid rgba(255,23,68,0.4); }
+    .badge-gold { background: rgba(255,171,0,0.15); color: #ffd740; border: 1px solid rgba(255,171,0,0.4); }
+    .badge-blue { background: rgba(41,121,255,0.15); color: #448aff; border: 1px solid rgba(41,121,255,0.4); }
+    h1 { font-size: 20px; margin-bottom: 4px; color: #fff; }
+    .subtitle { font-size: 12px; color: var(--muted); }
+    .clues-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+    .clue-slot { background: #0e1017; border: 1px dashed #363d4f; border-radius: 8px; padding: 8px 4px; font-size: 11px; color: var(--muted); text-align: center; }
+    .clue-slot.unlocked { border: 1px solid var(--green); background: rgba(0,200,83,0.12); color: #69f0ae; font-weight: 600; }
+    .section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+    .section-header { padding: 13px 15px; background: #191e29; cursor: pointer; display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; }
+    .section-header.active { color: #ff8a50; }
+    .section-body { padding: 14px; display: none; font-size: 13px; }
+    .section-body.open { display: block; }
+    .dossier-card { background: #0f1219; border-left: 3px solid var(--accent); padding: 10px 12px; border-radius: 6px; margin-bottom: 10px; }
+    .dossier-title { font-weight: 700; color: #ff9e40; margin-bottom: 4px; }
+    .evidence-box { background: #0a0c10; border: 1px solid #252a37; padding: 10px; border-radius: 8px; margin-bottom: 10px; font-family: monospace; font-size: 12px; color: #cfd8dc; }
+    .evidence-box strong { color: #82b1ff; }
+    .terminal-task { background: #10131c; border: 1px solid #2c3344; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .task-title { font-weight: 700; color: #ffd740; margin-bottom: 6px; }
+    .input-row { display: flex; gap: 8px; margin-top: 8px; }
+    input, select { flex: 1; background: #080a0e; border: 1px solid #353d50; color: #fff; padding: 10px; border-radius: 8px; font-size: 13px; }
+    button { background: var(--accent); color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    button:disabled { background: #2e3442; color: #6c7589; }
+    .status-msg { margin-top: 6px; font-size: 12px; font-weight: 600; }
+    .ok { color: #69f0ae; }
+    .err { color: #ff5252; }
+    .modal-result { padding: 16px; border-radius: 10px; margin-top: 12px; text-align: center; font-weight: 600; }
+    .win { background: rgba(0,200,83,0.15); border: 1px solid var(--green); color: #b9f6ca; }
+    .lose { background: rgba(255,23,68,0.15); border: 1px solid var(--red); color: #ff8a80; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="badges">
+      <span class="badge badge-red">Секретный архив</span>
+      <span class="badge badge-gold" id="clues-counter">Улики: 0 / 3</span>
+      <span class="badge badge-blue" id="final-attempts">Попытки финала: 2 / 2</span>
+    </div>
+    <h1>Операция «Тихий Аукцион»</h1>
+    <div class="subtitle">Расшифруйте логи, код хранилища и баллистику</div>
+    <div class="clues-bar">
+      <div class="clue-slot" id="slot-1">🔒 1. Сервер Wi-Fi</div>
+      <div class="clue-slot" id="slot-2">🔒 2. Шифр лота</div>
+      <div class="clue-slot" id="slot-3">🔒 3. Таймер камеры</div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-header active" onclick="toggleSec('sec1', this)"><span>📄 1. Сводка и допросы</span><span>▼</span></div>
+    <div class="section-body open" id="sec1">
+      <div class="dossier-card"><div class="dossier-title">Обстоятельства дела</div>В <b>23:40</b> в особняке «Астория» погас свет на 10 минут. В <b>23:50</b> пропал бриллиант, а охранник <b>Олег Ветров</b> найден без сознания.</div>
+      <div class="dossier-card"><div class="dossier-title">№1: Алина Романова (Арт-директор)</div>«Я была в VIP-ложе на 2 этаже, телефон разрядился ещё в 22:00».</div>
+      <div class="dossier-card"><div class="dossier-title">№2: Марк Орлов (Коллекционер)</div>«В 23:35 я спустился в винный погреб в цоколе. Там нет связи и Wi-Fi, я ждал свет в кресле».</div>
+      <div class="dossier-card"><div class="dossier-title">№3: Борис Громов (Начальник охраны)</div>«В 23:41 я побежал в электрощитовую запускать генератор».</div>
+      <div class="dossier-card"><div class="dossier-title">№4: Клара Штерн (Реставратор)</div>«С 23:25 я была в зимнем саду и говорила по городскому телефону».</div>
+    </div>
+  </div>
+<div class="section">
+    <div class="section-header" onclick="toggleSec('sec2', this)"><span>🔍 2. Логи роутера и экспертиза</span><span>▼</span></div>
+    <div class="section-body" id="sec2">
+      <div class="evidence-box"><strong>[Логи роутера Astoria-VIP]</strong><br>• 23:38 — <b>iPhone-Orlov</b> подключился к <b>WiFi-Zal-2 (Бронированный зал)</b>.<br>• 23:44 — С <b>iPhone-Orlov</b> отправлен пакет 18 МБ через <b>WiFi-Zal-2</b>.</div>
+      <div class="evidence-box"><strong>[Записка под витриной]</strong><br>Код отключения сигнализации в 23:39: <b>84 - 19 + 27 = ?</b></div>
+      <div class="evidence-box"><strong>[Отчёт криминалиста]</strong><br>• На электрощитке найдены свежие отпечатки Бориса Громова.<br>• Удар охраннику нанесён статуэткой в <b>23:42</b>.<br>• В винный погреб сигнал Wi-Fi из зала не пробивает.</div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-header" onclick="toggleSec('sec3', this)"><span>💻 3. Криминалистический терминал</span><span>▼</span></div>
+    <div class="section-body" id="sec3">
+      <div class="terminal-task">
+        <div class="task-title">Улика №1: Чей телефон был в зале в 23:44? (Фамилия)</div>
+        <div class="input-row"><input id="ans1" placeholder="Фамилия"><button id="btn1" onclick="checkTask(1)">Пробить</button></div>
+        <div class="status-msg" id="msg1"></div>
+      </div>
+      <div class="terminal-task">
+        <div class="task-title">Улика №2: PIN-код сигнализации (84 - 19 + 27)</div>
+        <div class="input-row"><input id="ans2" placeholder="Число"><button id="btn2" onclick="checkTask(2)">Ввести</button></div>
+        <div class="status-msg" id="msg2"></div>
+      </div>
+      <div class="terminal-task">
+        <div class="task-title">Улика №3: Время нападения на охранника (ЧЧ:ММ)</div>
+        <div class="input-row"><input id="ans3" placeholder="00:00"><button id="btn3" onclick="checkTask(3)">Зафиксировать</button></div>
+        <div class="status-msg" id="msg3"></div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-header" onclick="toggleSec('sec4', this)"><span>⚖️ 4. Ордер на арест (Финал)</span><span>▼</span></div>
+    <div class="section-body" id="sec4">
+      <div id="final-locked" style="text-align:center; padding:15px; color:#8b94a8;">🔒 Сначала добудьте все 3 улики в разделе №3!</div>
+      <div id="final-unlocked" style="display:none;">
+        <select id="suspect-select" style="width:100%; margin-bottom:10px;">
+          <option value="">-- Выберите преступника --</option>
+          <option value="romanova">Алина Романова</option>
+          <option value="orlov">Марк Орлов</option>
+          <option value="gromov">Борис Громов</option>
+          <option value="shtern">Клара Штерн</option>
+        </select>
+        <button id="arrest-btn" style="width:100%; background:#d50000;" onclick="makeArrest()">ВЫПИСАТЬ ОРДЕР НА АРЕСТ</button>
+        <div id="final-result"></div>
+      </div>
+    </div>
+  </div>
+  <script src="https://max.ru"></script>
+  <script>
+    if (window.WebApp) { window.WebApp.ready(); window.WebApp.expand(); }
+    function toggleSec(id, el) { const b = document.getElementById(id); b.classList.toggle('open'); el.classList.toggle('active'); }
+    const state = { u1: false, u2: false, u3: false, a1: 2, a2: 2, a3: 2, finalAttempts: 2 };
+    const answers = { 1: ['орлов', 'марк орлов'], 2: ['92'], 3: ['23:42'] };
+    function checkTask(n) {
+      if (state['u'+n] || state['a'+n] <= 0) return;
+      const val = document.getElementById('ans'+n).value.trim().toLowerCase();
+      const msg = document.getElementById('msg'+n);
+      if (answers[n].includes(val)) {
+        state['u'+n] = true;
+        document.getElementById('ans'+n).disabled = true;
+        document.getElementById('btn'+n).disabled = true;
+        msg.className = 'status-msg ok'; msg.textContent = '✅ Улика подтверждена!';
+        const s = document.getElementById('slot-'+n); s.classList.add('unlocked'); s.textContent = s.textContent.replace('🔒','🔓');
+        updateProg();
+      } else {
+        state['a'+n]--;
+        if (state['a'+n] > 0) { msg.className = 'status-msg err'; msg.textContent = '❌ Неверно! Попыток: ' + state['a'+n]; }
+        else { document.getElementById('ans'+n).disabled = true; document.getElementById('btn'+n).disabled = true; msg.className = 'status-msg err'; msg.textContent = '⛔ Заблокировано!'; state['u'+n] = true; updateProg(); }
+      }
+    }
+    function updateProg() {
+      document.getElementById('clues-counter').textContent = 'Улики: ' + document.querySelectorAll('.clue-slot.unlocked').length + ' / 3';
+      if (state.u1 && state.u2 && state.u3) { document.getElementById('final-locked').style.display = 'none'; document.getElementById('final-unlocked').style.display = 'block'; }
+    }
+    function makeArrest() {
+      if (state.finalAttempts <= 0) return;
+      const v = document.getElementById('suspect-select').value;
+      const r = document.getElementById('final-result');
+      if (!v) { r.innerHTML = '<div class="status-msg err">Выберите подозреваемого!</div>'; return; }
+      if (v === 'orlov') {
+        document.getElementById('arrest-btn').disabled = true;
+        r.innerHTML = '<div class="modal-result win">🎉 ДЕЛО РАСКРЫТО! Преступник — Марк Орлов. Логи Wi-Fi доказали, что он был в зале во время ограбления.</div>';
+      } else {
+        state.finalAttempts--;
+        document.getElementById('final-attempts').textContent = 'Попытки финала: ' + state.finalAttempts + ' / 2';
+        if (state.finalAttempts > 0) r.innerHTML = '<div class="modal-result lose">❌ ОШИБКА! Осталась 1 попытка!</div>';
+        else { document.getElementById('arrest-btn').disabled = true; r.innerHTML = '<div class="modal-result lose">💀 ПРОВАЛ ОПЕРАЦИИ! Вор скрылся.</div>'; }
+      }
+    }
+  </script>
+</body>
+</html>

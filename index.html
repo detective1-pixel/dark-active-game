@@ -10,14 +10,14 @@
         window.WebApp.ready();
         window.WebApp.expand();
       }
-      const params = new URLSearchParams(window.location.search);
-      const game = (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) || params.get('startapp');
-      const routes = {
-        'aukcion': './aukcion.index.html',
-        'play': './aukcion.index.html',
-        'museum': './museum.index.html'
-      };
-      window.location.replace(routes[game] || './museum.index.html');
+      const raw = window.location.href + ' ' + JSON.stringify((window.WebApp && window.WebApp.initDataUnsafe) || '');
+      const data = raw.toLowerCase();
+
+      if (data.includes('aukcion') || data.includes('play')) {
+        window.location.replace('./aukcion.index.html');
+      } else {
+        window.location.replace('./museum.index.html');
+      }
     }
 
     const s = document.createElement('script');

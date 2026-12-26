@@ -13,21 +13,10 @@
       const raw = window.location.href + ' ' + JSON.stringify((window.WebApp && window.WebApp.initDataUnsafe) || '');
       const data = raw.toLowerCase();
 
-      if (data.includes('pchela') || data.includes('53')) {
-        window.location.replace('./delo53_pchela.html');
-      } else if (data.includes('aukcion') || data.includes('play')) {
+      if (data.includes('aukcion') || data.includes('play')) {
         window.location.replace('./aukcion.index.html');
       } else {
-        const urlParams = new URLSearchParams(window.location.search);
-        const startParam = (window.WebApp && window.WebApp.initDataUnsafe && window.WebApp.initDataUnsafe.start_param) || urlParams.get('startapp') || '';
-        const cleanName = startParam.toLowerCase().replace(/[^a-z0-9_.-]/g, '');
-
-        if (cleanName) {
-          const fileName = cleanName.endsWith('.html') ? cleanName : cleanName + '.html';
-          window.location.replace('./' + fileName);
-        } else {
-          window.location.replace('./museum.index.html');
-        }
+        window.location.replace('./museum.index.html');
       }
     }
 
